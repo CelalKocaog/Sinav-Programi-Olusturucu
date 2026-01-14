@@ -1,0 +1,295 @@
+package com.mycompany.exam;
+
+import java.time.*;
+import java.util.*;
+import java.util.stream.Collectors;
+
+public class SinavProgramiOlusturucu {
+
+    private String bolum;
+    private List<Ders> dersler;
+    private List<Ogrenci> ogrenciler;
+    private List<Derslik> tumDerslikler;
+    private List<String> haricGunler;
+    private LocalTime gunBaslangic;
+    private LocalTime gunBitis;
+    private LocalDate baslangicTarihi;
+    private LocalDate bitisTarihi;
+    private int beklemeSuresi = 15; // dakika
+
+    public SinavProgramiOlusturucu(String bolum, List<Ders> dersler, List<Ogrenci> ogrenciler,
+                                    List<Derslik> derslikler,
+                                    LocalTime gunBaslangic, LocalTime gunBitis,
+                                    List<String> haricGunler,
+                                    LocalDate baslangicTarihi, LocalDate bitisTarihi) {
+        this.bolum = bolum;
+        this.dersler = dersler;
+        this.ogrenciler = ogrenciler;
+        this.tumDerslikler = derslikler;
+        this.gunBaslangic = gunBaslangic;
+        this.gunBitis = gunBitis;
+        this.baslangicTarihi = baslangicTarihi;
+        this.bitisTarihi = bitisTarihi;
+        this.haricGunler = haricGunler;
+    }
+
+    public List<Sinav> olustur() {
+        List<Sinav> sinavlar = new ArrayList<>();
+        List<Ders> kalanDersler = new ArrayList<>(dersler);
+
+        // Dersleri en uzun sınav süresinden en kısaya doğru sırala
+        kalanDersler.sort(Comparator.comparingInt(Ders::getSinavSuresi).reversed());
+        
+        // Hangi sınıfın o gün kaçıncı sınavı olduğunu takip etmek için
+        Map<String, Integer> sinifGunSayaci = new HashMap<>();
+
+        LocalDate tarih = baslangicTarihi;
+
+        // 🔁 Takvim boyunca gün gün ilerle
+        while (!tarih.isAfter(bitisTarihi) && !kalanDersler.isEmpty()) {
+
+            // 🔹 Hariç günleri atla
+            if (isHaricGun(tarih)) {
+                tarih = tarih.plusDays(1);
+                continue;
+            }
+
+            System.out.println("\n📅 " + tarih + " (" + tarih.getDayOfWeek() + ")");
+            System.out.println("------------------------------------------");
+
+            LocalTime saat = gunBaslangic;
+            List<Derslik> musaitDerslikler = new ArrayList<>(tumDerslikler);
+            
+            // ❗️ Bu liste SADECE O GÜN sınıf limiti (2) nedeniyle ertelenen dersleri tutacak.
+            List<Ders> bugundenErtelenenler = new ArrayList<>();
+            
+            boolean bugunSinavYapildi = false;
+
+            // Gün içinde saat saat ilerle
+            while (saat.isBefore(gunBitis) && !kalanDersler.isEmpty()) {
+
+                Ders ders = kalanDersler.get(0); // Sıradaki en uzun dersi al
+                int ogrSayisi = (int) ogrenciler.stream()
+                        .filter(o -> o.getDersKodu().equalsIgnoreCase(ders.getDersKodu()))
+                        .count();
+
+                String sinifSeviyesi = ders.getSinif();
+                int gunlukSayi = sinifGunSayaci.getOrDefault(sinifSeviyesi + tarih.toString(), 0);
+                
+                // ❗️ DÜZELTME: Eğer bu sınıfın o gün 2 sınavı yapılmışsa,
+                // bu dersi "bugundenErtelenenler" listesine at ve
+                // "kalanDersler" listesinden (bugünlük) çıkar.
+                if (gunlukSayi >= 2) {
+                    bugundenErtelenenler.add(ders);
+                    kalanDersler.remove(ders); // Günün kalanında bu dersi deneme
+                    continue; // Bir sonraki dersi (yeni kalanDersler.get(0)) dene
+                }
+
+                // Uygun derslik bul
+                List<Derslik> secilenDerslikler = uygunDerslikleriBul(ogrSayisi, musaitDerslikler);
+                if (secilenDerslikler.isEmpty()) {
+                    // Sınıflar doluysa 15dk ileri sar ve tüm derslikleri tekrar müsait yap
+                    saat = saat.plusMinutes(beklemeSuresi);
+                    musaitDerslikler = new ArrayList<>(tumDerslikler);
+                    continue; // Aynı dersi 15dk sonra tekrar dene
+                }
+
+                // Sınav saati gün bitişini aşıyor mu?
+                LocalTime bitis = saat.plusMinutes(ders.getSinavSuresi());
+                if (bitis.isAfter(gunBitis)) {
+                    // Bu ders bugüne sığmıyor, günü bitir.
+                    // ders, kalanDersler listesinde kalacak ve yarına devredecek.
+                    break; // İçteki 'while (saat...)' döngüsünü kır
+                }
+
+                LocalDateTime baslangicZamani = LocalDateTime.of(tarih, saat);
+                LocalDateTime bitisZamani = LocalDateTime.of(tarih, bitis);
+
+                // Sınavı oluştur ve öğrenci listesini ata
+                Sinav yeniSinav = new Sinav(ders, secilenDerslikler, baslangicZamani, bitisZamani);
+                Set<String> ogrNoSet = ogrenciler.stream()
+                        .filter(o -> o.getDersKodu().equalsIgnoreCase(ders.getDersKodu()))
+                        .map(Ogrenci::getOgrNo)
+                        .collect(Collectors.toSet());
+                yeniSinav.setOgrenciNumaralari(ogrNoSet);
+
+                // Öğrenci çakışması var mı?
+                if (ogrenciCakisiyorMu(yeniSinav, sinavlar)) {
+                    // Çakışma varsa 15dk ileri sar
+                    saat = saat.plusMinutes(beklemeSuresi);
+                    musaitDerslikler = new ArrayList<>(tumDerslikler); // Derslikleri serbest bırak
+                    continue; // Aynı dersi 15dk sonra tekrar dene
+                }
+
+                // === SINAV BAŞARIYLA YERLEŞTİRİLDİ ===
+                sinavlar.add(yeniSinav);
+                kalanDersler.remove(ders); // Ders artık TAMAMLANDI, listeden kalıcı olarak çıkar
+                musaitDerslikler.removeAll(secilenDerslikler); // Derslikleri meşgul et
+                sinifGunSayaci.put(sinifSeviyesi + tarih.toString(), gunlukSayi + 1);
+                bugunSinavYapildi = true;
+                System.out.println("  ✔️ " + saat + " - " + bitis + " | " + ders.getDersAdi() + " (" + ders.getSinif() + ". Sinif) | " + secilenDerslikler);
+
+                // 🔹 Aynı saatte diğer sınavları da başlat
+                for (Ders diger : new ArrayList<>(kalanDersler)) {
+                    if (diger.equals(ders)) continue;
+
+                    int digerOgrSayisi = (int) ogrenciler.stream()
+                            .filter(o -> o.getDersKodu().equalsIgnoreCase(diger.getDersKodu()))
+                            .count();
+
+                    String digerSinif = diger.getSinif();
+                    int digerGunlukSayi = sinifGunSayaci.getOrDefault(digerSinif + tarih.toString(), 0);
+                    
+                    // ❗️ DÜZELTME: Bu "diğer" dersin de sınıf limiti doluysa,
+                    // onu da "bugünden ertelenenler" listesine taşı ve bugünlük havuzdan çıkar.
+                    if (digerGunlukSayi >= 2) {
+                        bugundenErtelenenler.add(diger);
+                        kalanDersler.remove(diger);
+                        continue; // Bir sonraki "diğer" derse bak
+                    }
+
+                    List<Derslik> digerDerslikler = uygunDerslikleriBul(digerOgrSayisi, musaitDerslikler);
+
+                    // ❗️ KRİTİK DÜZELTME: Çakışma kontrolünden ÖNCE öğrenci listesi doldurulmalı!
+                    Sinav digerSinav = new Sinav(diger, digerDerslikler, baslangicZamani, bitisZamani);
+                    Set<String> digerOgrNoSet = ogrenciler.stream()
+                            .filter(o -> o.getDersKodu().equalsIgnoreCase(diger.getDersKodu()))
+                            .map(Ogrenci::getOgrNo)
+                            .collect(Collectors.toSet());
+                    digerSinav.setOgrenciNumaralari(digerOgrNoSet); // ❗️ Bu satır şart!
+
+                    if (!digerDerslikler.isEmpty() &&
+                            !ogrenciCakisiyorMu(digerSinav, sinavlar)) { // ❗️ Kontrolü dolu nesneyle yap
+                        
+                        // === DİĞER SINAV DA BAŞARIYLA YERLEŞTİRİLDİ ===
+                        sinavlar.add(digerSinav); // ❗️ Zaten oluşturulmuş nesneyi ekle
+                        kalanDersler.remove(diger); // Ders TAMAMLANDI, kalıcı olarak çıkar
+                        musaitDerslikler.removeAll(digerDerslikler);
+                        sinifGunSayaci.put(digerSinif+ tarih.toString(), digerGunlukSayi + 1);
+                        bugunSinavYapildi = true;
+                        System.out.println("  ✔️ " + saat + " - " + bitis + " | " + diger.getDersAdi() + " (" + diger.getSinif() + ". Sinif) | " + digerDerslikler );                    }
+                } // --- paralel sınav döngüsü bitti ---
+
+                // 🔹 15dk ara ver ve tüm derslikleri tekrar müsait yap
+                saat = bitis.plusMinutes(beklemeSuresi);
+                musaitDerslikler = new ArrayList<>(tumDerslikler);
+            
+            } // --- gün içi saat döngüsü bitti ---
+
+            // ❗️ DÜZELTME: Gün bittiğinde, "bugünden ertelenenleri" (sınıf limiti yüzünden)
+            // ana "kalanDersler" listesine geri ekle.
+            kalanDersler.addAll(bugundenErtelenenler);
+
+
+            // 🔹 Gün sonunda kalan ders varsa ertesi güne geç
+            if (!kalanDersler.isEmpty()) {
+                // ❗️ DÜZELTME: Mesajı, tüm kalan ders sayısını gösterecek şekilde güncelle
+                System.out.println("🔸 Gun bitti, toplam " + kalanDersler.size() + " ders ertesi gune tasindi.");
+                
+                // ❗️ YENİ: Bir sonraki günün başında en uzun derslerin
+                // tekrar önceliklendirilmesi için listeyi YENİDEN SIRALA.
+                kalanDersler.sort(Comparator.comparingInt(Ders::getSinavSuresi).reversed());
+                
+                tarih = tarih.plusDays(1);
+                continue; // Bir sonraki güne geç
+            }
+
+            // 🔹 Ders kalmadıysa bitir
+            break;
+        
+        } // --- ana gün döngüsü bitti ---
+        
+        if (!kalanDersler.isEmpty()) {
+            System.err.println("⚠️ UYARI: Takvim bitti ancak " + kalanDersler.size() + " ders yerlestirilemedi!");
+        }
+
+        return sinavlar;
+    }
+
+
+    // 🔹 En az sayıda ve en az fazlalıkla derslik kombinasyonu bul
+    private List<Derslik> uygunDerslikleriBul(int ogrSayisi, List<Derslik> musaitDerslikler) {
+        List<Derslik> sirali = musaitDerslikler.stream()
+                .sorted(Comparator.comparingInt(Derslik::getKapasite).reversed())
+                .toList();
+
+        List<Derslik> enUygun = new ArrayList<>();
+        int minDerslikSayisi = Integer.MAX_VALUE;
+        int minFazlalik = Integer.MAX_VALUE;
+
+        int n = sirali.size();
+        for (int mask = 1; mask < (1 << n); mask++) {
+            List<Derslik> secilen = new ArrayList<>();
+            int toplam = 0;
+            for (int i = 0; i < n; i++) {
+                if ((mask & (1 << i)) != 0) {
+                    secilen.add(sirali.get(i));
+                    toplam += sirali.get(i).getKapasite();
+                }
+            }
+
+            if (toplam >= ogrSayisi) {
+                int derslikSayisi = secilen.size();
+                int fazlalik = toplam - ogrSayisi;
+                if (derslikSayisi < minDerslikSayisi ||
+                        (derslikSayisi == minDerslikSayisi && fazlalik < minFazlalik)) {
+                    minDerslikSayisi = derslikSayisi;
+                    minFazlalik = fazlalik;
+                    enUygun = new ArrayList<>(secilen);
+                }
+            }
+        }
+        return enUygun;
+    }
+
+    // 🔹 Öğrenci çakışması kontrolü
+    private boolean ogrenciCakisiyorMu(Sinav yeni, List<Sinav> mevcut) {
+        
+        // ❗️ GÜVENLİK: Eğer yeni sınavın öğrenci listesi yoksa (boşsa), çakışma olmaz.
+        if (yeni.getOgrenciNumaralari() == null || yeni.getOgrenciNumaralari().isEmpty()) {
+            return false;
+        }
+
+        for (Sinav s : mevcut) {
+            // Sadece aynı gündeki sınavlara bak
+            if (!s.getBaslangic().toLocalDate().equals(yeni.getBaslangic().toLocalDate())) continue;
+            
+            // ❗️ GÜVENLİK: Mevcut sınavın listesi boşsa, çakışma olmaz.
+            if (s.getOgrenciNumaralari() == null || s.getOgrenciNumaralari().isEmpty()) {
+                continue;
+            }
+
+            // Saat çakışması var mı?
+            // (Aralıkların kesişip kesişmediğine bakar. Sınır değerler (bitiş=başlangıç) çakışma sayılır)
+            boolean saatCakisiyor = !(yeni.getBitis().isBefore(s.getBaslangic())
+                    || yeni.getBaslangic().isAfter(s.getBitis()));
+
+            if (!saatCakisiyor) continue;
+
+            // Saatler çakışıyorsa, ortak öğrenci var mı?
+            for (String ogrNo : yeni.getOgrenciNumaralari()) {
+                if (s.getOgrenciNumaralari().contains(ogrNo)) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    // 🔹 Hariç gün kontrolü
+    private boolean isHaricGun(LocalDate tarih) {
+        DayOfWeek gun = tarih.getDayOfWeek();
+        for (String haric : haricGunler) {
+            switch (haric.toLowerCase()) {
+                case "pazartesi" -> { if (gun == DayOfWeek.MONDAY) return true; }
+                case "salı" -> { if (gun == DayOfWeek.TUESDAY) return true; }
+                case "çarşamba" -> { if (gun == DayOfWeek.WEDNESDAY) return true; }
+                case "perşembe" -> { if (gun == DayOfWeek.THURSDAY) return true; }
+                case "cuma" -> { if (gun == DayOfWeek.FRIDAY) return true; }
+                case "cumartesi" -> { if (gun == DayOfWeek.SATURDAY) return true; }
+                case "pazar" -> { if (gun == DayOfWeek.SUNDAY) return true; }
+            }
+        }
+        return false;
+    }
+}

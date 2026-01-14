@@ -1,0 +1,128 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+
+<Form version="1.3" maxVersion="1.9" type="org.netbeans.modules.form.forminfo.JFrameFormInfo">
+  <Properties>
+    <Property name="defaultCloseOperation" type="int" value="2"/>
+  </Properties>
+  <SyntheticProperties>
+    <SyntheticProperty name="formSizePolicy" type="int" value="1"/>
+    <SyntheticProperty name="generateCenter" type="boolean" value="false"/>
+  </SyntheticProperties>
+  <AuxValues>
+    <AuxValue name="FormSettings_autoResourcing" type="java.lang.Integer" value="0"/>
+    <AuxValue name="FormSettings_autoSetComponentName" type="java.lang.Boolean" value="false"/>
+    <AuxValue name="FormSettings_generateFQN" type="java.lang.Boolean" value="true"/>
+    <AuxValue name="FormSettings_generateMnemonicsCode" type="java.lang.Boolean" value="false"/>
+    <AuxValue name="FormSettings_i18nAutoMode" type="java.lang.Boolean" value="false"/>
+    <AuxValue name="FormSettings_layoutCodeTarget" type="java.lang.Integer" value="1"/>
+    <AuxValue name="FormSettings_listenerGenerationStyle" type="java.lang.Integer" value="0"/>
+    <AuxValue name="FormSettings_variablesLocal" type="java.lang.Boolean" value="false"/>
+    <AuxValue name="FormSettings_variablesModifier" type="java.lang.Integer" value="2"/>
+  </AuxValues>
+
+  <Layout>
+    <DimensionLayout dim="0">
+      <Group type="103" groupAlignment="0" attributes="0">
+          <Group type="102" alignment="0" attributes="0">
+              <EmptySpace min="-2" pref="22" max="-2" attributes="0"/>
+              <Group type="103" groupAlignment="0" max="-2" attributes="0">
+                  <Component id="ogrenciListeYukle" alignment="1" max="32767" attributes="0"/>
+                  <Component id="ogrenciListeGoruntule" alignment="0" max="32767" attributes="0"/>
+                  <Component id="derslikGoruntule" alignment="1" max="32767" attributes="0"/>
+              </Group>
+              <EmptySpace pref="58" max="32767" attributes="0"/>
+              <Group type="103" groupAlignment="0" attributes="0">
+                  <Component id="dersListeGoruntule" alignment="1" min="-2" pref="162" max="-2" attributes="0"/>
+                  <Component id="dersListeYukle" alignment="1" min="-2" pref="162" max="-2" attributes="0"/>
+                  <Component id="sinavProgramiOlustur" alignment="1" min="-2" pref="162" max="-2" attributes="0"/>
+              </Group>
+              <EmptySpace min="-2" pref="40" max="-2" attributes="0"/>
+          </Group>
+          <Group type="102" alignment="0" attributes="0">
+              <EmptySpace min="-2" pref="133" max="-2" attributes="0"/>
+              <Component id="bolumBaslikLabel" min="-2" max="-2" attributes="0"/>
+              <EmptySpace max="32767" attributes="0"/>
+          </Group>
+      </Group>
+    </DimensionLayout>
+    <DimensionLayout dim="1">
+      <Group type="103" groupAlignment="0" attributes="0">
+          <Group type="102" alignment="0" attributes="0">
+              <EmptySpace min="-2" pref="39" max="-2" attributes="0"/>
+              <Component id="bolumBaslikLabel" min="-2" max="-2" attributes="0"/>
+              <EmptySpace min="-2" pref="57" max="-2" attributes="0"/>
+              <Group type="103" groupAlignment="3" attributes="0">
+                  <Component id="ogrenciListeYukle" alignment="3" min="-2" max="-2" attributes="0"/>
+                  <Component id="dersListeYukle" alignment="3" min="-2" max="-2" attributes="0"/>
+              </Group>
+              <EmptySpace type="separate" max="-2" attributes="0"/>
+              <Group type="103" groupAlignment="3" attributes="0">
+                  <Component id="ogrenciListeGoruntule" alignment="3" min="-2" max="-2" attributes="0"/>
+                  <Component id="dersListeGoruntule" alignment="3" min="-2" max="-2" attributes="0"/>
+              </Group>
+              <EmptySpace type="separate" max="-2" attributes="0"/>
+              <Group type="103" groupAlignment="3" attributes="0">
+                  <Component id="derslikGoruntule" alignment="3" min="-2" max="-2" attributes="0"/>
+                  <Component id="sinavProgramiOlustur" alignment="3" min="-2" max="-2" attributes="0"/>
+              </Group>
+              <EmptySpace pref="83" max="32767" attributes="0"/>
+          </Group>
+      </Group>
+    </DimensionLayout>
+  </Layout>
+  <SubComponents>
+    <Component class="javax.swing.JLabel" name="bolumBaslikLabel">
+      <Properties>
+        <Property name="text" type="java.lang.String" value="B&#xf6;l&#xfc;m Koordinat&#xf6;r&#xfc; Ekran&#x131;"/>
+      </Properties>
+    </Component>
+    <Component class="javax.swing.JButton" name="ogrenciListeYukle">
+      <Properties>
+        <Property name="text" type="java.lang.String" value="&#xd6;&#x11f;renci Listesi Y&#xfc;kle"/>
+      </Properties>
+      <Events>
+        <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="ogrenciListeYukleActionPerformed"/>
+      </Events>
+    </Component>
+    <Component class="javax.swing.JButton" name="ogrenciListeGoruntule">
+      <Properties>
+        <Property name="text" type="java.lang.String" value="&#xd6;&#x11f;renci Listesi G&#xf6;r&#xfc;nt&#xfc;le"/>
+      </Properties>
+      <Events>
+        <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="ogrenciListeGoruntuleActionPerformed"/>
+      </Events>
+    </Component>
+    <Component class="javax.swing.JButton" name="dersListeYukle">
+      <Properties>
+        <Property name="text" type="java.lang.String" value="Ders Listesi Y&#xfc;kle"/>
+      </Properties>
+      <Events>
+        <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="dersListeYukleActionPerformed"/>
+      </Events>
+    </Component>
+    <Component class="javax.swing.JButton" name="dersListeGoruntule">
+      <Properties>
+        <Property name="text" type="java.lang.String" value="Ders Listesi G&#xf6;r&#xfc;nt&#xfc;le"/>
+      </Properties>
+      <Events>
+        <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="dersListeGoruntuleActionPerformed"/>
+      </Events>
+    </Component>
+    <Component class="javax.swing.JButton" name="sinavProgramiOlustur">
+      <Properties>
+        <Property name="text" type="java.lang.String" value="S&#x131;nav Program&#x131; Olu&#x15f;tur"/>
+      </Properties>
+      <Events>
+        <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="sinavProgramiOlusturActionPerformed"/>
+      </Events>
+    </Component>
+    <Component class="javax.swing.JButton" name="derslikGoruntule">
+      <Properties>
+        <Property name="text" type="java.lang.String" value="Derslik G&#xf6;r&#xfc;nt&#xfc;le"/>
+      </Properties>
+      <Events>
+        <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="derslikGoruntuleActionPerformed"/>
+      </Events>
+    </Component>
+  </SubComponents>
+</Form>
